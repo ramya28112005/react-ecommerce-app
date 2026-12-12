@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { Form, Button, Container, Row, Col } from "react-bootstrap";
 
@@ -15,40 +16,38 @@ function SignupScreen() {
   });
 
   const [formErrors, setFormErrors] = useState({
-    firstname: "",
-    lastname: "",
-    email: "",
-    password: "",
-    confirmpassword: "",
-    phoneNumber: "",
-    gender: "",
-    userType: "",
-    termsAccepted: false,
+    firstname: null,
+    lastname: null,
+    email: null,
+    password: null,
+    confirmpassword: null,
+    phoneNumber: null,
+    gender: null,
+    userType: null,
+    termsAccepted: null,
   });
 
+  // Handle input changes
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    const newValue = type == "checkbox" ? checked : value;
+    const newValue = type === "checkbox" ? checked : value;
 
-    setFormValues({
-      ...formValues,
+    setFormValues((prev) => ({
+      ...prev,
       [name]: newValue,
-    });
+    }));
+
     validateField(name, newValue);
   };
 
- const getValidationClass = (name)=>{
-  if(formValues[name]==="") return "";
-  return formErrors[name]?"is-invalid":"is-valid"
- }
-  
+  // Validate individual fields
   const validateField = (name, value) => {
     let errorMessage = null;
 
     switch (name) {
       case "firstname":
       case "lastname":
-        if (!value) {
+        if (!value.trim()) {
           errorMessage = "This field is required...";
         }
         break;
@@ -68,13 +67,13 @@ function SignupScreen() {
 
       case "confirmpassword":
         if (value !== formValues.password) {
-          errorMessage = "Password do not match..";
+          errorMessage = "Passwords do not match..";
         }
         break;
 
       case "phoneNumber":
-        if (!value || value.length < 10) {
-          errorMessage = "Phone Number must be atleast 10 digit..";
+        if (!/^\d{10}$/.test(value)) {
+          errorMessage = "Phone Number must be exactly 10 digits..";
         }
         break;
 
@@ -89,9 +88,10 @@ function SignupScreen() {
           errorMessage = "Please select User Type..";
         }
         break;
+
       case "termsAccepted":
         if (!value) {
-          errorMessage = "You must accept the term and conditions..";
+          errorMessage = "You must accept the terms and conditions..";
         }
         break;
 
@@ -99,12 +99,22 @@ function SignupScreen() {
         break;
     }
 
-    setFormErrors({
-      ...formErrors,
+    setFormErrors((prev) => ({
+      ...prev,
       [name]: errorMessage,
-    });
+    }));
   };
 
+  // Validation CSS class
+  const getValidationClass = (name) => {
+    if (formValues[name] === "" || formValues[name] === false) {
+      return "";
+    }
+
+    return formErrors[name] ? "is-invalid" : "is-valid";
+  };
+
+  // Check whether all fields are valid
   const isFormValid = () => {
     return (
       Object.values(formErrors).every((error) => error === null) &&
@@ -114,117 +124,138 @@ function SignupScreen() {
     );
   };
 
+  // Handle Register button
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    if (isFormValid()) {
+      alert("Registration Successful!");
+
+      console.log("Registered User:", {
+        ...formValues,
+        password: "[hidden]",
+        confirmpassword: "[hidden]",
+      });
+    }
+  };
+
   return (
-    <>
-      <Container>
-        <Row>
-          <Col md="3"></Col>
-          <Col md="6">
-            <Form>
-              <br />
-              <h3 className="text-center">Signup Here</h3>
+    <Container>
+      <Row>
+        <Col md="3"></Col>
 
-              <Form.Group controlId="firstname">
-                <Form.Label>First Name</Form.Label>
-                <Form.Control
-                  type="text"
-                  placeholder="Enter your first name"
-                  name="firstname"
-                  value={formValues.firstname}
-                  onChange={handleChange}
-                  isInvalid={!!formErrors.firstname}
-                  className={getValidationClass("firstname")}
-                />
+        <Col md="6">
+          <Form onSubmit={handleSubmit}>
+            <br />
 
-                <Form.Control.Feedback type="invalid">
-                  {formErrors.firstname}
-                </Form.Control.Feedback>
-              </Form.Group>
+            <h3 className="text-center">Signup Here</h3>
 
-              <Form.Group controlId="lastname" className="mt-3">
-                <Form.Label>Last Name</Form.Label>
-                <Form.Control
-                  type="text"
-                  placeholder="Enter your last name"
-                  name="lastname"
-                  value={formValues.lastname}
-                  onChange={handleChange}
-                  isInvalid={!!formErrors.lastname}
-                  className={getValidationClass("lastname")}
-                ></Form.Control>
-                <Form.Control.Feedback type="invalid">
-                  {formErrors.lastname}
-                </Form.Control.Feedback>
-              </Form.Group>
-              <Form.Group controlId="email" className="mt-3">
-                <Form.Label>Email</Form.Label>
-                <Form.Control
-                  type="email"
-                  placeholder="Enter your Email"
-                  name="email"
-                  value={formValues.email}
-                  onChange={handleChange}
-                  isInvalid={!!formErrors.email}
-                  className={getValidationClass("email")}
-                ></Form.Control>
-                <Form.Control.Feedback type="invalid">
-                  {formErrors.email}
-                </Form.Control.Feedback>
-              </Form.Group>
+            {/* First Name */}
+            <Form.Group controlId="firstname">
+              <Form.Label>First Name</Form.Label>
+              <Form.Control
+                type="text"
+                placeholder="Enter your first name"
+                name="firstname"
+                value={formValues.firstname}
+                onChange={handleChange}
+                isInvalid={!!formErrors.firstname}
+                className={getValidationClass("firstname")}
+              />
+              <Form.Control.Feedback type="invalid">
+                {formErrors.firstname}
+              </Form.Control.Feedback>
+            </Form.Group>
 
-              <Form.Group controlId="pass1" className="mt-3">
-                <Form.Label>Password</Form.Label>
-                <Form.Control
-                  type="password"
-                  name="password"
-                  value={formValues.password}
-                  onChange={handleChange}
-                  placeholder="Enter your Password"
-                  isInvalid={!!formErrors.password}
-                  className={getValidationClass("password")}
-                ></Form.Control>
-                <Form.Control.Feedback type="invalid">
-                  {formErrors.password}
-                </Form.Control.Feedback>
-              </Form.Group>
+            {/* Last Name */}
+            <Form.Group controlId="lastname" className="mt-3">
+              <Form.Label>Last Name</Form.Label>
+              <Form.Control
+                type="text"
+                placeholder="Enter your last name"
+                name="lastname"
+                value={formValues.lastname}
+                onChange={handleChange}
+                isInvalid={!!formErrors.lastname}
+                className={getValidationClass("lastname")}
+              />
+              <Form.Control.Feedback type="invalid">
+                {formErrors.lastname}
+              </Form.Control.Feedback>
+            </Form.Group>
 
-              <Form.Group controlId="pass1" className="mt-3">
-                <Form.Label>Confirm Password</Form.Label>
-                <Form.Control
-                  type="password"
-                  placeholder="Confirm Password"
-                  name="confirmpassword"
-                  value={formValues.confirmpassword}
-                  onChange={handleChange}
-                  isInvalid={!!formErrors.confirmpassword}
-                  className={getValidationClass("confirmpassword")}
-                ></Form.Control>
-                 <Form.Control.Feedback type="invalid">
-                  {formErrors.password}
-                </Form.Control.Feedback>
-              </Form.Group>
+            {/* Email */}
+            <Form.Group controlId="email" className="mt-3">
+              <Form.Label>Email</Form.Label>
+              <Form.Control
+                type="email"
+                placeholder="Enter your Email"
+                name="email"
+                value={formValues.email}
+                onChange={handleChange}
+                isInvalid={!!formErrors.email}
+                className={getValidationClass("email")}
+              />
+              <Form.Control.Feedback type="invalid">
+                {formErrors.email}
+              </Form.Control.Feedback>
+            </Form.Group>
 
-              <Form.Group controlId="pass1" className="mt-3">
-                <Form.Label>Phone Number</Form.Label>
-                <Form.Control
-                  type="number"
-                  placeholder="Enter Your Number"
-                  name="phoneNumber"
-                  value={formValues.phoneNumber}
-                  onChange={handleChange}
-                  isInvalid={!!formErrors.phoneNumber}
-                  className={getValidationClass("phoneNumber")}
-                ></Form.Control>
-                 <Form.Control.Feedback type="invalid">
-                  {formErrors.phoneNumber}
-                </Form.Control.Feedback>
-              </Form.Group>
+            {/* Password */}
+            <Form.Group controlId="password" className="mt-3">
+              <Form.Label>Password</Form.Label>
+              <Form.Control
+                type="password"
+                name="password"
+                value={formValues.password}
+                onChange={handleChange}
+                placeholder="Enter your Password"
+                isInvalid={!!formErrors.password}
+                className={getValidationClass("password")}
+              />
+              <Form.Control.Feedback type="invalid">
+                {formErrors.password}
+              </Form.Control.Feedback>
+            </Form.Group>
 
+            {/* Confirm Password */}
+            <Form.Group controlId="confirmpassword" className="mt-3">
+              <Form.Label>Confirm Password</Form.Label>
+              <Form.Control
+                type="password"
+                placeholder="Confirm Password"
+                name="confirmpassword"
+                value={formValues.confirmpassword}
+                onChange={handleChange}
+                isInvalid={!!formErrors.confirmpassword}
+                className={getValidationClass("confirmpassword")}
+              />
+              <Form.Control.Feedback type="invalid">
+                {formErrors.confirmpassword}
+              </Form.Control.Feedback>
+            </Form.Group>
 
-<br />
+            {/* Phone Number */}
+            <Form.Group controlId="phoneNumber" className="mt-3">
+              <Form.Label>Phone Number</Form.Label>
+              <Form.Control
+                type="tel"
+                placeholder="Enter Your Number"
+                name="phoneNumber"
+                value={formValues.phoneNumber}
+                onChange={handleChange}
+                isInvalid={!!formErrors.phoneNumber}
+                className={getValidationClass("phoneNumber")}
+              />
+              <Form.Control.Feedback type="invalid">
+                {formErrors.phoneNumber}
+              </Form.Control.Feedback>
+            </Form.Group>
+
+            {/* Gender */}
+            <Form.Group className="mt-3">
               <Form.Select
-                
-                aria-label="select gender"
+                aria-label="Select gender"
                 name="gender"
                 value={formValues.gender}
                 onChange={handleChange}
@@ -235,73 +266,75 @@ function SignupScreen() {
                 <option value="male">Male</option>
                 <option value="female">Female</option>
               </Form.Select>
+
               <Form.Control.Feedback type="invalid">
-                  {formErrors.gender}
-                </Form.Control.Feedback>
+                {formErrors.gender}
+              </Form.Control.Feedback>
+            </Form.Group>
 
+            {/* User Type */}
+            <Form.Group className="mt-3">
+              <Form.Check
+                inline
+                label="Student"
+                name="userType"
+                type="radio"
+                id="inline-radio-1"
+                value="student"
+                checked={formValues.userType === "student"}
+                onChange={handleChange}
+                isInvalid={!!formErrors.userType}
+              />
 
+              <Form.Check
+                inline
+                label="Professional"
+                name="userType"
+                type="radio"
+                id="inline-radio-2"
+                value="professional"
+                checked={formValues.userType === "professional"}
+                onChange={handleChange}
+                isInvalid={!!formErrors.userType}
+              />
 
-
-              <div key={`inline-radio`} className="mt-3">
-                <Form.Check
-                  inline
-                  label="student"
-                  name="userType"
-                  type="radio"
-                  id={`inline-radio-1`}
-                  value="student"
-                  checked={formValues.userType==="student"}
-                  onChange={handleChange}
-                  isInvalid={!!formErrors.userType}
-                  className={getValidationClass("userType")}
-                />
-                <Form.Check
-                  inline
-                  label="professional"
-                  name="userType"
-                  value="professional"
-                  onChange={handleChange}
-                  checked={formValues.userType==="professional"}
-                  type="radio"
-                  id={`inline-radio-2`}
-                  isInvalid={!!formErrors.userType}
-                  className={getValidationClass("userType")}
-                />
-                 <Form.Control.Feedback type="invalid">
+              {formErrors.userType && (
+                <div className="text-danger">
                   {formErrors.userType}
-                </Form.Control.Feedback>
-              </div>
+                </div>
+              )}
+            </Form.Group>
 
-              <Form.Group className="mt-3">
-                <Form.Check
-                  required
-                  label="Agree to terms and conditions"
-                  feedback="You must agree before submitting."
-                  name="termsAccepted"
-                  value={formValues.termsAccepted}
-                  checked={formValues.termsAccepted}
-                  onChange={handleChange}
-                  isInvalid={!!formErrors.termsAccepted}
-                  className={getValidationClass("termsAccepted")}
-                />
-                 <Form.Control.Feedback type="invalid">
-                  {formErrors.termsAccepted}
-                </Form.Control.Feedback>
-              </Form.Group>
+            {/* Terms and Conditions */}
+            <Form.Group className="mt-3">
+              <Form.Check
+                required
+                label="Agree to terms and conditions"
+                name="termsAccepted"
+                type="checkbox"
+                checked={formValues.termsAccepted}
+                onChange={handleChange}
+                isInvalid={!!formErrors.termsAccepted}
+                feedback={formErrors.termsAccepted}
+                feedbackType="invalid"
+              />
+            </Form.Group>
 
-              <Button
-                className="mt-3"
-                variant="success"
-                disabled={!isFormValid()}
-              >
-                Register
-              </Button>
-            </Form>
-          </Col>
-          <Col md="3"></Col>
-        </Row>
-      </Container>
-    </>
+            {/* Register Button */}
+            <Button
+              type="submit"
+              className="mt-3 mb-4"
+              variant="success"
+              disabled={!isFormValid()}
+            >
+              Register
+            </Button>
+          </Form>
+        </Col>
+
+        <Col md="3"></Col>
+      </Row>
+    </Container>
   );
 }
 
